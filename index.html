@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social25 Full Facebook-like</title>
+<style>
+body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:#e9ebee;color:#050505}
+header{background:#1877f2;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000}
+header .logo{font-size:28px;font-weight:bold}
+header button{padding:5px 10px;border:none;border-radius:5px;cursor:pointer;background:#fff;color:#1877f2;font-weight:bold;position:relative}
+.notif-badge{background:red;color:#fff;border-radius:50%;font-size:12px;padding:2px 6px;position:absolute;top:-5px;right:-10px;display:none}
+main{display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.login-box{background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2);text-align:center;margin-bottom:20px}
+.login-box input{width:80%;padding:10px;margin:10px 0;border-radius:5px;border:1px solid #ccc}
+button.login-btn{width:85%;padding:10px;margin-top:15px;background:#1877f2;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:bold}
+button.login-btn:hover{background:#145dbf}
+body.dark{background:#18191a;color:#e4e6eb}
+body.dark header{background:#242526;color:#e4e6eb}
+body.dark .login-box{background:#242526;color:#e4e6eb}
+body.dark input{background:#3a3b3c;color:#e4e6eb;border:1px solid #555}
+body.dark button.login-btn{background:#3a3b3c;color:#e4e6eb;border:1px solid #555}
+body.dark button.login-btn:hover{background:#575759}
+.container{display:flex;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.sidebar,.main,.manage{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin:10px;padding:15px}
+.sidebar{width:250px}
+.main{flex:1;min-width:300px}
+.profile-img{width:100px;height:100px;border-radius:50%;display:block;margin:0 auto 10px}
+.name{text-align:center;font-weight:bold;margin-bottom:10px;cursor:pointer}
+.post-form textarea{width:100%;min-height:60px;padding:10px;border-radius:8px;border:1px solid #ccc;resize:vertical;outline:none}
+.post-form button{margin-top:10px;padding:10px 20px;background:#1877f2;color:#fff;border:none;border-radius:20px;cursor:pointer}
+.post-form button:hover{background:#145dbf}
+.post{background:#f0f2f5;padding:15px;border-radius:8px;margin-bottom:20px;position:relative;transition:box-shadow 0.3s}
+.post:hover{box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.post-header{display:flex;align-items:center}
+.post-profile-img{width:50px;height:50px;border-radius:50%}
+.post-user{margin-left:10px;font-weight:bold}
+.post-text{margin-top:10px}
+.post-actions{margin-top:10px;display:flex;justify-content:space-around;font-size:14px}
+.post-actions button{background:none;border:none;cursor:pointer;color:#555;display:flex;align-items:center;gap:5px;font-weight:bold}
+.comments{margin-top:10px;padding-left:15px}
+.comment{background:#e4e6eb;padding:8px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.comment button{background:none;border:none;color:#1877f2;cursor:pointer;font-weight:bold}
+ul{list-style:none;padding:0}
+li{padding:8px 0;border-bottom:1px solid #ccc;display:flex;justify-content:space-between;align-items:center;position:relative}
+.add-btn{padding:5px 10px;background:#1877f2;color:#fff;border:none;border-radius:5px;cursor:pointer}
+#chatWindowsContainer{position:fixed;bottom:0;right:0;display:flex;gap:10px}
+.chatWindow{position:relative;width:300px;height:400px;background:#fff;border-radius:8px;box-shadow:0 0 15px rgba(0,0,0,0.2);display:flex;flex-direction:column;padding:10px}
+.chatWindow h4{margin:0 0 10px 0;text-align:center}
+.chatMessages{flex:1;overflow-y:auto;margin-bottom:10px;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:5px}
+.chatInput{width:100%;padding:5px;border-radius:5px;border:1px solid #ccc;margin-bottom:5px}
+.friend-name{cursor:pointer;color:#1877f2;margin-bottom:5px}
+@media(max-width:1024px){.container{flex-direction:column;align-items:center}.sidebar,.friends,.messages,.groups,.events,.ads,.manage{width:90%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Social25</div>
+  <div style="position:relative;">
+    <button id="toggleTheme">🌙</button>
+    <div id="msgNotif" class="notif-badge">0</div>
+  </div>
+</header>
+
+<main>
+<div class="login-box" id="loginBox">
+<h2>تسجيل الدخول</h2>
+<input type="text" id="usernameLogin" placeholder="اسم المستخدم"><br>
+<input type="password" id="passwordLogin" placeholder="كلمة المرور"><br>
+<button class="login-btn" id="loginBtn">دخول</button><br>
+<p>أو <span id="showRegister" style="color:#1877f2;cursor:pointer">إنشاء حساب جديد</span></p>
+</div>
+
+<div class="login-box" id="registerBox" style="display:none">
+<h2>إنشاء حساب</h2>
+<input type="text" id="usernameRegister" placeholder="اسم المستخدم"><br>
+<input type="password" id="passwordRegister" placeholder="كلمة المرور"><br>
+<button class="login-btn" id="registerBtn">تسجيل</button><br>
+<p>لديك حساب؟ <span id="showLogin" style="color:#1877f2;cursor:pointer">تسجيل الدخول</span></p>
+</div>
+
+<div class="app-container" id="appContainer" style="display:none">
+<div class="container">
+<div class="sidebar">
+<img src="https://via.placeholder.com/100" alt="Profile" class="profile-img" id="profileImg">
+<div class="name" id="profileName">المستخدم</div>
+<button class="add-btn" id="editProfileBtn">تعديل الملف الشخصي</button>
+<div id="profileDetails" style="margin-top:10px; display:none;">
+<p><strong>اسم:</strong> <span id="profileNameInput" contenteditable="true">المستخدم</span></p>
+<p><strong>معلومات:</strong> <span id="profileInfo" contenteditable="true">معلومات الملف الشخصي</span></p>
+<button class="add-btn" id="saveProfileBtn">حفظ التغييرات</button>
+</div>
+<h3 style="margin-top:20px">الأصدقاء</h3>
+<div id="friendsList">
+<div class="friend-name">صديق 1</div>
+<div class="friend-name">صديق 2</div>
+<div class="friend-name">صديق 3</div>
+</div>
+</div>
+
+<div class="main">
+<form id="postForm" class="post-form" style="margin-bottom:20px;">
+<textarea id="postText" placeholder="ماذا تفكر؟"></textarea>
+<input type="file" id="mediaUpload" multiple style="margin-top:10px;">
+<button type="submit">نشر</button>
+</form>
+<div id="postsContainer"></div>
+</div>
+</div>
+
+<div id="chatWindowsContainer"></div>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<script>
+// Firebase
+const firebaseConfig={apiKey:"AIzaSyBQ_L93hsp5zSrSu3BKkrLypD6z6Bd26o8",authDomain:"social25-eec54.firebaseapp.com",databaseURL:"https://social25-eec54-default-rtdb.firebaseio.com",projectId:"social25-eec54",storageBucket:"social25-eec54.appspot.com",messagingSenderId:"793781206899",appId:"1:793781206899:web:e12a9c3bd360a7fddf4f06",measurementId:"G-99HBYQ1YBB"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+const storage=firebase.storage();
+
+// Theme toggle
+document.getElementById('toggleTheme').onclick=()=>document.body.classList.toggle('dark');
+
+// Users locally
+let currentUser=null;
+let users=JSON.parse(localStorage.getItem('social25_users')||'{}');
+
+// Register/Login toggle
+document.getElementById('showRegister').onclick=()=>{document.getElementById('loginBox').style.display='none';document.getElementById('registerBox').style.display='block';};
+document.getElementById('showLogin').onclick=()=>{document.getElementById('registerBox').style.display='none';document.getElementById('loginBox').style.display='block';};
+
+// Register
+document.getElementById('registerBtn').onclick=()=>{
+let u=document.getElementById('usernameRegister').value.trim();
+let p=document.getElementById('passwordRegister').value.trim();
+if(u&&p){if(users[u]){alert('اسم المستخدم موجود')}else{users[u]={password:p,profile:{name:u,info:''}};localStorage.setItem('social25_users',JSON.stringify(users));alert('تم التسجيل');document.getElementById('registerBox').style.display='none';document.getElementById('loginBox').style.display='block';}}};
+
+// Login
+document.getElementById('loginBtn').onclick=()=>{
+let u=document.getElementById('usernameLogin').value.trim();
+let p=document.getElementById('passwordLogin').value.trim();
+if(u&&p){if(users[u]&&users[u].password===p){currentUser=u;document.querySelector('.login-box').style.display='none';document.getElementById('appContainer').style.display='block';loadUserData();attachFriendClicks();loadPosts();}else{alert('يوزر أو باسورد خاطئ')}}};
+
+function loadUserData(){document.getElementById('profileName').innerText=users[currentUser].profile.name;}
+
+// Posts
+const postsContainer=document.getElementById('postsContainer');
+function generatePostHTML(text,mediaHTML){
+return `<div class="post-header"><img src="https://via.placeholder.com/50" class="post-profile-img"><div class="post-user">${currentUser}</div></div><div class="post-text">${text}</div>${mediaHTML}<div class="post-actions"><button class="like-btn">👍 إعجاب <span class="like-count">0</span></button><button class="comment-btn">💬 تعليق</button><button class="share-btn">🔄 مشاركة</button><button class="delete-btn" style="margin-left:auto;">🗑️ حذف</button></div><div class="comments" style="display:none;"></div><div style="margin-top:10px;"><input type="text" placeholder="اكتب تعليق..." class="comment-input" style="width:70%;padding:5px;border-radius:5px;border:1px solid #ccc;"><button class="add-comment-btn" style="padding:5px 10px;border:none;background:#1877f2;color:#fff;border-radius:5px;cursor:pointer;">إضافة</button></div>`;
+}
+function attachPostEventListeners(post){
+const likeBtn=post.querySelector('.like-btn');const likeCountSpan=post.querySelector('.like-count');let likeCount=0;likeBtn.onclick=()=>{likeCount++;likeCountSpan.innerText=likeCount;};
+post.querySelector('.delete-btn').onclick=()=>{postsContainer.removeChild(post);};
+const commentBtn=post.querySelector('.comment-btn');const commentsDiv=post.querySelector('.comments');commentBtn.onclick=()=>{commentsDiv.style.display=commentsDiv.style.display==='none'?'block':'none';};
+const addCommentBtn=post.querySelector('.add-comment-btn');const commentInput=post.querySelector('.comment-input');addCommentBtn.onclick=()=>{const c=commentInput.value.trim();if(c!==''){const div=document.createElement('div');div.className='comment';div.innerHTML=`${c} <button onclick="this.parentElement.remove()">🗑️</button>`;commentsDiv.appendChild(div);commentInput.value='';}};
+post.querySelector('.share-btn').onclick=()=>{alert('تمت مشاركة المنشور!');};
+}
+
+// Load posts from Firebase
+function loadPosts(){postsContainer.innerHTML='';db.ref('posts/'+currentUser).once('value',snap=>{snap.forEach(s=>{const p=s.val();const postDiv=document.createElement('div');postDiv.className='post';postDiv.innerHTML=generatePostHTML(p.text,p.mediaHTML);attachPostEventListeners(postDiv);postsContainer.prepend(postDiv);});});}
+
+// Submit post with Firebase
+document.getElementById('postForm').addEventListener('submit',function(e){
+e.preventDefault();
+const text=document.getElementById('postText').value.trim();
+if(text==='')return;
+const postDiv=document.createElement('div');postDiv.className='post';
+postDiv.innerHTML=generatePostHTML(text,'');
+attachPostEventListeners(postDiv);
+postsContainer.prepend(postDiv);
+db.ref('posts/'+currentUser).push({text:text,mediaHTML:'',timestamp:Date.now()});
+document.getElementById('postForm').reset();
+});
+
+// Chat with media
+const chatContainer=document.getElementById('chatWindowsContainer');
+function attachFriendClicks(){
+document.querySelectorAll('.friend-name').forEach(friend=>{friend.onclick=()=>openChat(friend.innerText);});
+}
+function openChat(friendName){
+if(document.getElementById('chat_'+friendName)) return;
+const div=document.createElement('div');div.className='chatWindow';div.id='chat_'+friendName;
+div.innerHTML=`
+<h4>Chat: ${friendName}</h4>
+<div class="chatMessages" id="chatMessages_${friendName}"></div>
+<input type="text" placeholder="اكتب رسالة..." class="chatInput" id="chatInput_${friendName}">
+<input type="file" id="chatFile_${friendName}" style="margin-top:5px;">
+<button class="add-btn" id="send_${friendName}">إرسال</button>
+`;
+chatContainer.appendChild(div);
+
+// Load messages
+db.ref('messages/'+getChatId(friendName)).on('value',snap=>{
+const msgDiv=document.getElementById('chatMessages_'+friendName);msgDiv.innerHTML='';
+snap.forEach(s=>{const m=s.val();const p=document.createElement('div');
+if(m.mediaURL){
+if(m.type.startsWith('image/')) p.innerHTML=`${m.sender}:<br><img src="${m.mediaURL}" style="max-width:100%;border-radius:5px;">`;
+else if(m.type.startsWith('video/')) p.innerHTML=`${m.sender}:<br><video controls style="max-width:100%;border-radius:5px;"><source src="${m.mediaURL}" type="${m.type}"></video>`;
+else if(m.type.startsWith('audio/')) p.innerHTML=`${m.sender}:<br><audio controls style="width:100%;"><source src="${m.mediaURL}" type="${m.type}"></audio>`;
+}else p.innerText=`${m.sender}: ${m.text}`;
+msgDiv.appendChild(p);msgDiv.scrollTop=msgDiv.scrollHeight;
+});
+document.getElementById('msgNotif').style.display='block';
+});
+
+// Send message
+document.getElementById('send_'+friendName).onclick=async ()=>{
+const input=document.getElementById('chatInput_'+friendName);const fileInput=document.getElementById('chatFile_'+friendName);
+const text=input.value.trim();const file=fileInput.files[0];if(!text&&!file)return;
+
+if(file){
+const storageRef=storage.ref('chatFiles/'+getChatId(friendName)+'/'+Date.now()+'_'+file.name);
+const uploadTask=storageRef.put(file);
+uploadTask.on('state_changed',null,error=>alert(error),()=>{
+uploadTask.snapshot.ref.getDownloadURL().then(url=>{
+db.ref('messages/'+getChatId(friendName)).push({sender:currentUser,mediaURL:url,type:file.type,timestamp:Date.now()});
+fileInput.value='';
+});
+});
+}
+if(text){db.ref('messages/'+getChatId(friendName)).push({sender:currentUser,text:text,timestamp:Date.now()});input.value='';}
+};
+}
+function getChatId(friendName){return [currentUser,friendName].sort().join('_');}
+</script>
+</body>
+</html>
